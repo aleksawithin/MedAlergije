@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedAlergija - Napredna Aplikacija za Lekare</title>
+    <!-- Tailwind CSS CDN za moderan izgled i responsive dizajn -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN za profesionalne ikone -->
+    <script src="https://unpkg.com/lucide@latest/dist/lucide.js"></script>
+    <style>
+        /* Prilagođeni stilovi za font i osnovne elemente */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c; /* Tamnija pozadina za night mode */
+            color: #e2e8f0; /* Svetliji tekst */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            background-color: #2d3748; /* Tamnija pozadina kontejnera */
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            max-width: 900px;
+            width: 100%;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        h1, h2 {
+            color: #cbd5e0; /* Svetliji naslovi */
+            font-weight: 700;
+        }
+        input[type="text"], input[type="number"] {
+            background-color: #4a5568; /* Tamnija pozadina input polja */
+            color: #e2e8f0;
+            border: 1px solid #6b7280;
+            border-radius: 8px;
+            padding: 12px;
+            width: 100%;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #63b3ed; /* Plavi fokus */
+        }
+        button {
+            background-color: #4299e1; /* Plava boja dugmeta */
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        button:hover {
+            background-color: #3182ce;
+            transform: translateY(-1px);
+        }
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .alert-danger {
+            background-color: #fed7d7; /* Svetlo crvena */
+            color: #9b2c2c; /* Tamno crvena */
+            border: 1px solid #fc8181;
+        }
+        .alert-warning {
+            background-color: #feebc8; /* Svetlo žuta */
+            color: #975a16; /* Tamno žuta */
+            border: 1px solid #fbd38d;
+        }
+        .alert-info {
+            background-color: #bee3f8; /* Svetlo plava */
+            color: #2c5282; /* Tamno plava */
+            border: 1px solid #90cdf4;
+        }
+        .alert-success {
+            background-color: #c6f6d5; /* Svetlo zelena */
+            color: #276749; /* Tamno zelena */
+            border: 1px solid #68d391;
+        }
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #4299e1;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="text-3xl text-center mb-4">MedAlergija - Aplikacija za Lekare</h1>
+    <p class="text-center text-gray-400 mb-6">Brzi pristup informacijama o lekovima i naprednim upozorenjima na alergije.</p>
+
+    <div class="bg-gray-700 p-6 rounded-lg shadow-inner">
+        <h2 class="text-xl mb-4">Informacije o pacijentu</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-group">
+                <label for="patientName" class="block text-gray-300 text-sm font-bold mb-2">Ime i prezime pacijenta:</label>
+                <input type="text" id="patientName" placeholder="Unesite ime pacijenta" class="shadow appearance-none">
+            </div>
+            <div class="form-group">
+                <label for="patientAge" class="block text-gray-300 text-sm font-bold mb-2">Starost:</label>
+                <input type="number" id="patientAge" placeholder="Unesite starost" class="shadow appearance-none">
+            </div>
+            <div class="form-group md:col-span-2">
+                <label for="patientWeight" class="block text-gray-300 text-sm font-bold mb-2">Težina (kg):</label>
+                <input type="number" id="patientWeight" placeholder="Unesite težinu" class="shadow appearance-none">
+            </div>
+            <div class="form-group md:col-span-2">
+                <label for="patientAllergies" class="block text-gray-300 text-sm font-bold mb-2">Poznate alergije na lekove (odvojene zarezom):</label>
+                <input type="text" id="patientAllergies" placeholder="Npr. Penicilin, Ibuprofen, Aspirin" class="shadow appearance-none">
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-gray-700 p-6 rounded-lg shadow-inner">
+        <h2 class="text-xl mb-4">Pretraga leka</h2>
+        <div class="form-group">
+            <label for="drugName" class="block text-gray-300 text-sm font-bold mb-2">Naziv leka:</label>
+            <input type="text" id="drugName" placeholder="Unesite naziv leka" class="shadow appearance-none">
+        </div>
+
+        <!-- Mesto za prikazivanje upozorenja i informacija -->
+        <div id="alertContainer"></div>
+        <div id="drugInfoContainer" class="bg-gray-800 p-4 rounded-lg mt-4 hidden">
+            <h3 class="text-lg font-bold text-gray-200 mb-2">Detalji o leku: <span id="drugInfoName" class="text-blue-400"></span></h3>
+            <p class="text-gray-400 mb-2"><strong class="text-gray-300">Opis:</strong> <span id="drugInfoDescription"></span></p>
+            <p class="text-gray-400 mb-2"><strong class="text-gray-300">Uobičajeno doziranje:</strong> <span id="drugInfoDosage"></span></p>
+            <p class="text-gray-400 mb-2"><strong class="text-gray-300">Moguće nuspojave:</strong> <span id="drugInfoSideEffects"></span></p>
+            <p class="text-gray-400 mb-2"><strong class="text-gray-300">Interakcije:</strong> <span id="drugInfoInteractions"></span></p>
+            <p class="text-gray-400"><strong class="text-gray-300">Potencijalni alergeni:</strong> <span id="drugInfoAllergens"></span></p>
+        </div>
+
+        <button onclick="searchDrug()" class="w-full mt-6">
+            <span id="buttonText">Proveri lek</span>
+            <div id="loadingSpinner" class="spinner hidden"></div>
+        </button>
+    </div>
+</div>
+
+<script>
+    // Inicijalizacija Lucide ikona - poziva se tek kada je DOM učitan
+    document.addEventListener('DOMContentLoaded', () => {
+        lucide.createIcons();
+    });
+
+    // Simulirana baza podataka lekova
+    const drugDatabase = [
+        {
+            name: "Penicilin",
+            description: "Antibiotik širokog spektra, koristi se za lečenje bakterijskih infekcija.",
+            dosage: "250-500 mg svakih 6-8 sati",
+            sideEffects: "Mučnina, povraćanje, dijareja, osip. Retko: anafilaktički šok.",
+            interactions: "Oralni kontraceptivi, antikoagulansi.",
+            allergens: ["penicilin", "beta-laktam"]
+        },
+        {
+            name: "Ibuprofen",
+            description: "Nesteroidni antiinflamatorni lek (NSAIL), koristi se za bol i upalu.",
+            dosage: "200-400 mg svakih 4-6 sati",
+            sideEffects: "Želučane tegobe, glavobolja, vrtoglavica. Retko: oštećenje bubrega.",
+            interactions: "Antikoagulansi, diuretici, ACE inhibitori.",
+            allergens: ["ibuprofen", "nsail"]
+        },
+        {
+            name: "Paracetamol",
+            description: "Analgetik i antipiretik, koristi se za smanjenje bola i groznice.",
+            dosage: "500-1000 mg svakih 4-6 sati (maks. 4g/dan)",
+            sideEffects: "Retko: oštećenje jetre pri predoziranju.",
+            interactions: "Alkohol, varfarin.",
+            allergens: ["paracetamol"]
+        },
+        {
+            name: "Aspirin",
+            description: "Analgetik, antipiretik i antiinflamatorni lek, takođe se koristi kao antiagregacijsko sredstvo.",
+            dosage: "300-600 mg za bol/groznicu; 75-100 mg za kardiovaskularnu prevenciju.",
+            sideEffects: "Želučane tegobe, krvarenje. Retko: Reyeov sindrom kod dece.",
+            interactions: "Antikoagulansi, NSAIL, metotreksat.",
+            allergens: ["aspirin", "salicilati"]
+        },
+        {
+            name: "Amoksicilin",
+            description: "Antibiotik iz grupe penicilina, široko se koristi za razne bakterijske infekcije.",
+            dosage: "250-500 mg tri puta dnevno",
+            sideEffects: "Mučnina, dijareja, osip. Moguće alergijske reakcije.",
+            interactions: "Oralni kontraceptivi, probenecid.",
+            allergens: ["amoksicilin", "penicilin", "beta-laktam"]
+        }
+    ];
+
+    // Reference na DOM elemente
+    const patientAllergiesInput = document.getElementById('patientAllergies');
+    const drugNameInput = document.getElementById('drugName');
+    const alertContainer = document.getElementById('alertContainer');
+    const drugInfoContainer = document.getElementById('drugInfoContainer');
+    const drugInfoName = document.getElementById('drugInfoName');
+    const drugInfoDescription = document.getElementById('drugInfoDescription');
+    const drugInfoDosage = document.getElementById('drugInfoDosage');
+    const drugInfoSideEffects = document.getElementById('drugInfoSideEffects');
+    const drugInfoInteractions = document.getElementById('drugInfoInteractions');
+    const drugInfoAllergens = document.getElementById('drugInfoAllergens');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const buttonText = document.getElementById('buttonText');
+
+    /**
+     * Prikazuje upozorenje određene vrste sa ikonom.
+     * @param {string} type - Vrsta upozorenja ('danger', 'warning', 'info', 'success').
+     * @param {string} message - Poruka upozorenja.
+     * @param {string} iconName - Naziv Lucide ikone (npr. 'alert-triangle', 'info', 'check').
+     */
+    function displayAlert(type, message, iconName) {
+        alertContainer.innerHTML = `
+            <div class="alert alert-${type}">
+                <i data-lucide="${iconName}" class="w-6 h-6"></i>
+                <span>${message}</span>
+            </div>
+        `;
+        lucide.createIcons(); // Ponovo inicijalizuj ikone nakon dodavanja novog HTML-a
+    }
+
+    /**
+     * Skriva sva upozorenja i informacije o leku.
+     */
+    function clearResults() {
+        alertContainer.innerHTML = '';
+        drugInfoContainer.classList.add('hidden');
+    }
+
+    /**
+     * Prikazuje spinner i menja tekst dugmeta.
+     */
+    function showLoading() {
+        loadingSpinner.classList.remove('hidden');
+        buttonText.textContent = 'Proveravam...';
+    }
+
+    /**
+     * Skriva spinner i vraća tekst dugmeta.
+     */
+    function hideLoading() {
+        loadingSpinner.classList.add('hidden');
+        buttonText.textContent = 'Proveri lek';
+    }
+
+    /**
+     * Glavna funkcija za pretragu leka i proveru alergija.
+     */
+    async function searchDrug() {
+        clearResults(); // Očisti prethodne rezultate
+        showLoading(); // Prikaži spinner
+
+        const patientAllergiesRaw = patientAllergiesInput.value.toLowerCase().trim();
+        const patientAllergies = patientAllergiesRaw === "" ? [] : patientAllergiesRaw.split(',').map(item => item.trim());
+        const drugName = drugNameInput.value.toLowerCase().trim();
+
+        // Simulacija kašnjenja API poziva
+        await new Promise(resolve => setTimeout(resolve, 1500)); 
+
+        if (drugName === "") {
+            displayAlert('info', 'Molimo unesite naziv leka za pretragu.', 'info');
+            hideLoading();
+            return;
+        }
+
+        const foundDrug = drugDatabase.find(drug => drug.name.toLowerCase() === drugName);
+
+        if (!foundDrug) {
+            displayAlert('warning', `Lek "${drugName}" nije pronađen u bazi podataka.`, 'alert-triangle');
+            hideLoading();
+            return;
+        }
+
+        // Provera alergija
+        let isAllergic = false;
+        let matchedAllergen = '';
+
+        if (patientAllergies.length > 0) {
+            for (const allergen of patientAllergies) {
+                if (foundDrug.allergens.includes(allergen)) {
+                    isAllergic = true;
+                    matchedAllergen = allergen;
+                    break;
+                }
+            }
+        } else {
+            // Ako pacijent nema unete alergije, pitaj lekara da li je proverio
+            displayAlert('warning', 'Nisu unete poznate alergije pacijenta. Da li ste proverili alergije pre prepisivanja leka?', 'help-circle');
+            hideLoading();
+            return; // Prekini dalju obradu dok lekar ne potvrdi
+        }
+
+        if (isAllergic) {
+            displayAlert('danger', `UPOZORENJE! Pacijent je alergičan na ${foundDrug.name} (zbog alergena: ${matchedAllergen.toUpperCase()}).`, 'alert-octagon');
+        } else {
+            displayAlert('success', `Nema poznatih alergija na ${foundDrug.name} za ovog pacijenta.`, 'check-circle');
+        }
+
+        // Prikaz detaljnih informacija o leku
+        drugInfoName.textContent = foundDrug.name;
+        drugInfoDescription.textContent = foundDrug.description;
+        drugInfoDosage.textContent = foundDrug.dosage;
+        drugInfoSideEffects.textContent = foundDrug.sideEffects;
+        drugInfoInteractions.textContent = foundDrug.interactions;
+        drugInfoAllergens.textContent = foundDrug.allergens.map(a => a.charAt(0).toUpperCase() + a.slice(1)).join(', ');
+        drugInfoContainer.classList.remove('hidden');
+
+        hideLoading(); // Sakrij spinner
+    }
+</script>
+
+</body>
+</html>
